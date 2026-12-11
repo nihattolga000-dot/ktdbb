@@ -34,14 +34,47 @@ export default function ArchivePage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [runeInput, setRuneInput] = useState('TÜRK MİLLETİ');
   const [copiedRunes, setCopiedRunes] = useState(false);
+  const [dbEntries, setDbEntries] = useState<typeof ARCHIVE_ENTRIES>([]);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    fetch(`${apiUrl}/api/archive`)
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data)) {
+          const mapped = data.map((item: any) => ({
+            id: item.id,
+            title: item.title,
+            subtitle: item.subtitle || '',
+            category: item.category as ArchiveCategory,
+            era: item.era || '',
+            locationOrOrigin: item.locationOrOrigin || '',
+            summary: item.summary || '',
+            content: item.content || '',
+            imageUrl: item.imageUrl || undefined,
+            featured: Boolean(item.featured),
+            highlights: [],
+            keyFigures: [],
+            sources: [],
+            tags: [],
+          }));
+          setDbEntries(mapped);
+        }
+      })
+      .catch(console.error);
   }, []);
 
   const filteredEntries = useMemo(() => {
     const q = searchQuery.trim().toLocaleLowerCase('tr-TR');
-    return ARCHIVE_ENTRIES.filter((entry) => {
+    let deletedStaticIds: string[] = [];
+    try {
+      deletedStaticIds = JSON.parse(localStorage.getItem('tdb_deleted_static_archive_ids') || '[]');
+    } catch {
+      deletedStaticIds = [];
+    }
+    const visibleStatic = ARCHIVE_ENTRIES.filter((e) => !deletedStaticIds.includes(e.id));
+    return [...dbEntries, ...visibleStatic].filter((entry) => {
       const matchesCategory =
         selectedCategory === 'Tümü' || entry.category === selectedCategory;
       if (!matchesCategory) return false;
@@ -56,7 +89,7 @@ export default function ArchivePage() {
         (entry.keyFigures || []).some((f) => f.toLocaleLowerCase('tr-TR').includes(q))
       );
     });
-  }, [selectedCategory, searchQuery]);
+  }, [selectedCategory, searchQuery, dbEntries]);
 
   const featuredEntry = useMemo(
     () => ARCHIVE_ENTRIES.find((entry) => entry.featured) || ARCHIVE_ENTRIES[0],

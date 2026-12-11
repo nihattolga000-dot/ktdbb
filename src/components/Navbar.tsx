@@ -36,6 +36,12 @@ const navItems: NavItem[] = [
     ],
   },
   { label: 'KTDB Arşiv', href: '/arsiv' },
+  ...(import.meta.env.VITE_ENABLE_STORE === 'true'
+    ? [
+        { label: 'Mağaza', href: '/magaza' },
+        { label: 'Sepet', href: '/sepet' },
+      ]
+    : []),
   { label: 'İletişim', href: '#iletisim' },
 ];
 

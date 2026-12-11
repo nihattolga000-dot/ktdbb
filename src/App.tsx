@@ -20,10 +20,19 @@ import EventApplicationsManagement from './pages/EventApplicationsManagement';
 import NewsDetail from './pages/NewsDetail';
 import EventDetail from './pages/EventDetail';
 import ProjectDetail from './pages/ProjectDetail';
+import { CartProvider } from './context/CartContext';
+import ShopPage from './pages/ShopPage';
+import ProductDetail from './pages/ProductDetail';
+import CartPage from './pages/CartPage';
+import CheckoutPage from './pages/CheckoutPage';
+import OrderResultPage from './pages/OrderResultPage';
+import ProductsManagement from './pages/ProductsManagement';
+import OrdersManagement from './pages/OrdersManagement';
+import ArchiveManagement from './pages/ArchiveManagement';
 
 export default function App() {
   return (
-    <>
+    <CartProvider>
       <SplashScreen />
       <Routes>
         <Route path="/" element={<HomePage />} />
@@ -34,6 +43,11 @@ export default function App() {
         <Route path="/haber/:id" element={<NewsDetail />} />
         <Route path="/etkinlik/:id" element={<EventDetail />} />
         <Route path="/proje/:id" element={<ProjectDetail />} />
+        <Route path="/magaza" element={<ShopPage />} />
+        <Route path="/urun/:id" element={<ProductDetail />} />
+        <Route path="/sepet" element={<CartPage />} />
+        <Route path="/odeme" element={<CheckoutPage />} />
+        <Route path="/siparis-sonuc" element={<OrderResultPage />} />
         
         <Route element={<ProtectedRoute />}>
         <Route path="/admin" element={<AdminLayout />}>
@@ -45,10 +59,13 @@ export default function App() {
           <Route path="event-applications" element={<EventApplicationsManagement />} />
           <Route path="projects" element={<ProjectsManagement />} />
           <Route path="applications" element={<ApplicationsManagement />} />
+          <Route path="products" element={<ProductsManagement />} />
+          <Route path="orders" element={<OrdersManagement />} />
+          <Route path="archive" element={<ArchiveManagement />} />
         </Route>
       </Route>
     </Routes>
-    </>
+    </CartProvider>
   );
 }
 

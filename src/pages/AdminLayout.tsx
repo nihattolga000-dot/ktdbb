@@ -116,6 +116,27 @@ export default function AdminLayout() {
                 <Mailbox size={18} className={isActive('/admin/applications') ? 'text-[#ff4d4d]' : 'text-neutral-500'} />
                 <span className="font-medium text-sm">Başvurular</span>
               </Link>
+              <Link 
+                to="/admin/products" 
+                onClick={closeMenu}
+                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-300 border border-transparent ${isActive('/admin/products') ? 'bg-[#cc1616]/10 text-[#ff4d4d] border-[#cc1616]/20' : 'text-neutral-400 hover:text-white hover:bg-white/5'}`}
+              >
+                <span className="font-medium text-sm">Mağaza / Ürünler</span>
+              </Link>
+              <Link 
+                to="/admin/orders" 
+                onClick={closeMenu}
+                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-300 border border-transparent ${isActive('/admin/orders') ? 'bg-[#cc1616]/10 text-[#ff4d4d] border-[#cc1616]/20' : 'text-neutral-400 hover:text-white hover:bg-white/5'}`}
+              >
+                <span className="font-medium text-sm">Siparişler</span>
+              </Link>
+              <Link 
+                to="/admin/archive" 
+                onClick={closeMenu}
+                className={`flex items-center gap-3 px-4 py-2.5 rounded-xl transition-all duration-300 border border-transparent ${isActive('/admin/archive') ? 'bg-[#cc1616]/10 text-[#ff4d4d] border-[#cc1616]/20' : 'text-neutral-400 hover:text-white hover:bg-white/5'}`}
+              >
+                <span className="font-medium text-sm">KTDB Arşiv</span>
+              </Link>
             </>
           )}
 

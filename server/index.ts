@@ -11,6 +11,7 @@ import { PrismaClient } from '@prisma/client';
 import { Pool } from 'pg';
 import { PrismaPg } from '@prisma/adapter-pg';
 import nodemailer from 'nodemailer';
+import { checkBin, initialize3DSecurePayment, complete3DSecurePayment } from './iyzico';
 
 dotenv.config();
 
@@ -830,6 +831,412 @@ app.delete('/api/applications/:id', authenticate, requireAdmin, async (req, res)
   } catch (error) {
     console.error(error);
     res.status(500).json({ error: 'Silinemedi' });
+  }
+});
+
+// ─────────────────────────────────────────────
+// E-TİCARET & IYZICO 3D SECURE ENDPOINT'LERİ
+// ─────────────────────────────────────────────
+
+app.get('/api/products', async (_req, res) => {
+  try {
+    const products = await prisma.product.findMany({
+      where: { isActive: true },
+      orderBy: { createdAt: 'desc' },
+    });
+    res.json(products);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Ürünler yüklenemedi' });
+  }
+});
+
+app.get('/api/products/:id', async (req, res) => {
+  try {
+    const product = await prisma.product.findUnique({
+      where: { id: req.params.id },
+    });
+    if (!product || !product.isActive) {
+      return res.status(404).json({ error: 'Ürün bulunamadı' });
+    }
+    res.json(product);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Ürün detayı yüklenemedi' });
+  }
+});
+
+app.get('/api/admin/products', authenticate, requireAdmin, async (_req, res) => {
+  try {
+    const products = await prisma.product.findMany({ orderBy: { createdAt: 'desc' } });
+    res.json(products);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Ürünler yüklenemedi' });
+  }
+});
+
+app.post('/api/admin/products', authenticate, requireAdmin, async (req, res) => {
+  try {
+    const { name, description, price, stock, imageUrl, isActive } = req.body;
+    const product = await prisma.product.create({
+      data: {
+        name,
+        description: description || '',
+        price: parseFloat(price),
+        stock: parseInt(stock, 10) || 0,
+        imageUrl: imageUrl || null,
+        isActive: isActive !== undefined ? Boolean(isActive) : true,
+      },
+    });
+    res.status(201).json(product);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Ürün oluşturulamadı' });
+  }
+});
+
+app.put('/api/admin/products/:id', authenticate, requireAdmin, async (req, res) => {
+  try {
+    const { name, description, price, stock, imageUrl, isActive } = req.body;
+    const product = await prisma.product.update({
+      where: { id: req.params.id },
+      data: {
+        ...(name !== undefined && { name }),
+        ...(description !== undefined && { description }),
+        ...(price !== undefined && { price: parseFloat(price) }),
+        ...(stock !== undefined && { stock: parseInt(stock, 10) }),
+        ...(imageUrl !== undefined && { imageUrl }),
+        ...(isActive !== undefined && { isActive: Boolean(isActive) }),
+      },
+    });
+    res.json(product);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Ürün güncellenemedi' });
+  }
+});
+
+app.delete('/api/admin/products/:id', authenticate, requireAdmin, async (req, res) => {
+  try {
+    await prisma.product.delete({ where: { id: req.params.id } });
+    res.json({ message: 'Ürün silindi' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Ürün silinemedi' });
+  }
+});
+
+// ─────────────────────────────────────────────
+// KTDB ARŞİV YÖNETİMİ (ADMIN)
+// ─────────────────────────────────────────────
+
+app.get('/api/archive', async (_req, res) => {
+  try {
+    const items = await prisma.archiveItem.findMany({ orderBy: { createdAt: 'desc' } });
+    res.json(items);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Arşiv öğeleri yüklenemedi' });
+  }
+});
+
+app.get('/api/admin/archive', authenticate, requireAdmin, async (_req, res) => {
+  try {
+    const items = await prisma.archiveItem.findMany({ orderBy: { createdAt: 'desc' } });
+    res.json(items);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Arşiv öğeleri yüklenemedi' });
+  }
+});
+
+app.post('/api/admin/archive', authenticate, requireAdmin, async (req, res) => {
+  try {
+    const { title, subtitle, category, era, locationOrOrigin, summary, content, imageUrl, featured } = req.body;
+    const item = await prisma.archiveItem.create({
+      data: {
+        title,
+        subtitle: subtitle || '',
+        category: category || 'Genel',
+        era: era || '',
+        locationOrOrigin: locationOrOrigin || '',
+        summary: summary || '',
+        content: content || '',
+        imageUrl: imageUrl || null,
+        featured: Boolean(featured),
+      },
+    });
+    res.status(201).json(item);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Arşiv öğesi oluşturulamadı' });
+  }
+});
+
+app.put('/api/admin/archive/:id', authenticate, requireAdmin, async (req, res) => {
+  try {
+    const { title, subtitle, category, era, locationOrOrigin, summary, content, imageUrl, featured } = req.body;
+    const item = await prisma.archiveItem.update({
+      where: { id: req.params.id },
+      data: {
+        ...(title !== undefined && { title }),
+        ...(subtitle !== undefined && { subtitle }),
+        ...(category !== undefined && { category }),
+        ...(era !== undefined && { era }),
+        ...(locationOrOrigin !== undefined && { locationOrOrigin }),
+        ...(summary !== undefined && { summary }),
+        ...(content !== undefined && { content }),
+        ...(imageUrl !== undefined && { imageUrl }),
+        ...(featured !== undefined && { featured: Boolean(featured) }),
+      },
+    });
+    res.json(item);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Arşiv öğesi güncellenemedi' });
+  }
+});
+
+app.delete('/api/admin/archive/:id', authenticate, requireAdmin, async (req, res) => {
+  try {
+    await prisma.archiveItem.delete({ where: { id: req.params.id } });
+    res.json({ message: 'Arşiv öğesi silindi' });
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Arşiv öğesi silinemedi' });
+  }
+});
+
+app.get('/api/admin/orders', authenticate, requireAdmin, async (_req, res) => {
+  try {
+    const orders = await prisma.order.findMany({
+      include: {
+        items: {
+          include: { product: true },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+    res.json(orders);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Siparişler yüklenemedi' });
+  }
+});
+
+app.post('/api/payment/bin-check', async (req, res) => {
+  try {
+    const { binNumber } = req.body;
+    const cleanBin = String(binNumber || '').replace(/\D/g, '');
+    if (cleanBin.length < 6) {
+      return res.status(400).json({ error: 'En az 6 haneli BIN numarası gereklidir' });
+    }
+    const result = await checkBin(cleanBin, `bin-${Date.now()}`);
+    if (result.status !== 'success') {
+      return res.status(400).json({ error: result.errorMessage || 'BIN sorgulanamadı' });
+    }
+    res.json({
+      status: result.status,
+      bankName: result.bankName || '',
+      cardFamily: result.cardFamily || '',
+      cardAssociation: result.cardAssociation || '',
+      cardType: result.cardType || '',
+    });
+  } catch (error) {
+    console.error('BIN check error:', error);
+    res.status(500).json({ error: 'BIN sorgulama servisi hatası' });
+  }
+});
+
+app.post('/api/payment/3dsecure/initialize', async (req, res) => {
+  try {
+    const { customer, items, paymentCard } = req.body;
+    if (!customer?.name || !customer?.email || !customer?.phone || !customer?.address) {
+      return res.status(400).json({ error: 'Müşteri ve teslimat bilgileri eksiksiz olmalıdır' });
+    }
+    if (!Array.isArray(items) || items.length === 0) {
+      return res.status(400).json({ error: 'Sepet boş olamaz' });
+    }
+    if (!paymentCard?.cardHolderName || !paymentCard?.cardNumber || !paymentCard?.expireMonth || !paymentCard?.expireYear || !paymentCard?.cvc) {
+      return res.status(400).json({ error: 'Kart bilgileri eksiksiz olmalıdır' });
+    }
+
+    const productIds = items.map((i: { productId: string }) => i.productId);
+    const dbProducts = await prisma.product.findMany({
+      where: { id: { in: productIds }, isActive: true },
+    });
+    const productMap = new Map(dbProducts.map((p) => [p.id, p]));
+
+    let totalAmount = 0;
+    const orderItemsData: Array<{ productId: string; quantity: number; unitPrice: number }> = [];
+    const basketItems: Array<{ id: string; name: string; category1: string; itemType: string; price: string }> = [];
+
+    for (const item of items) {
+      const product = productMap.get(item.productId);
+      const qty = parseInt(item.quantity, 10);
+      if (!product || qty <= 0) {
+        return res.status(400).json({ error: 'Geçersiz ürün veya adet' });
+      }
+      if (product.stock < qty) {
+        return res.status(400).json({ error: `${product.name} için yeterli stok yok` });
+      }
+      const lineTotal = product.price * qty;
+      totalAmount += lineTotal;
+      orderItemsData.push({ productId: product.id, quantity: qty, unitPrice: product.price });
+      basketItems.push({
+        id: product.id,
+        name: product.name,
+        category1: 'Mağaza',
+        itemType: 'PHYSICAL',
+        price: lineTotal.toFixed(2),
+      });
+    }
+
+    const orderNumber = `TDB-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const conversationId = orderNumber;
+
+    // Kart bilgileri kesinlikle veritabanına kaydedilmez
+    const order = await prisma.order.create({
+      data: {
+        orderNumber,
+        conversationId,
+        customerName: customer.name,
+        customerEmail: customer.email,
+        customerPhone: customer.phone,
+        shippingAddress: customer.address,
+        city: customer.city || 'Kayseri',
+        totalAmount,
+        status: 'PENDING',
+        items: { create: orderItemsData },
+      },
+    });
+
+    const nameParts = String(customer.name).trim().split(/\s+/);
+    const firstName = nameParts[0] || 'Müşteri';
+    const lastName = nameParts.slice(1).join(' ') || 'Üye';
+    const backendUrl = process.env.BACKEND_URL || `http://localhost:${PORT}`;
+    const clientIp = (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() || req.ip || '127.0.0.1';
+
+    const initResult = await initialize3DSecurePayment({
+      conversationId,
+      price: totalAmount.toFixed(2),
+      paidPrice: totalAmount.toFixed(2),
+      basketId: order.id,
+      callbackUrl: `${backendUrl}/api/payment/3dsecure/callback`,
+      paymentCard: {
+        cardHolderName: paymentCard.cardHolderName,
+        cardNumber: String(paymentCard.cardNumber).replace(/\s+/g, ''),
+        expireMonth: paymentCard.expireMonth,
+        expireYear: paymentCard.expireYear,
+        cvc: paymentCard.cvc,
+        registerCard: '0',
+      },
+      buyer: {
+        id: order.id,
+        name: firstName,
+        surname: lastName,
+        gsmNumber: customer.phone,
+        email: customer.email,
+        identityNumber: '11111111111',
+        registrationAddress: customer.address,
+        ip: clientIp,
+        city: customer.city || 'Kayseri',
+        country: 'Turkey',
+      },
+      shippingAddress: {
+        contactName: customer.name,
+        city: customer.city || 'Kayseri',
+        country: 'Turkey',
+        address: customer.address,
+      },
+      billingAddress: {
+        contactName: customer.name,
+        city: customer.city || 'Kayseri',
+        country: 'Turkey',
+        address: customer.address,
+      },
+      basketItems,
+    });
+
+    if (initResult.status !== 'success' || !initResult.threeDSHtmlContent) {
+      await prisma.order.update({
+        where: { id: order.id },
+        data: { status: 'FAILED', errorMessage: initResult.errorMessage || '3D Secure başlatılamadı' },
+      });
+      return res.status(400).json({ error: initResult.errorMessage || '3D Secure başlatılamadı' });
+    }
+
+    res.json({
+      status: 'success',
+      orderNumber: order.orderNumber,
+      threeDSHtmlContent: initResult.threeDSHtmlContent,
+    });
+  } catch (error) {
+    console.error('3DS initialize error:', error);
+    res.status(500).json({ error: 'Ödeme başlatma sırasında sunucu hatası oluştu' });
+  }
+});
+
+app.post('/api/payment/3dsecure/callback', express.urlencoded({ extended: true }), async (req, res) => {
+  const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
+  try {
+    const { paymentId, conversationData, conversationId, status } = req.body;
+
+    if (!paymentId) {
+      return res.redirect(`${frontendUrl}/siparis-sonuc?status=failed&message=${encodeURIComponent('Ödeme kimliği alınamadı')}`);
+    }
+
+    if (status && status !== 'success') {
+      if (conversationId) {
+        await prisma.order.updateMany({
+          where: { conversationId },
+          data: { status: 'FAILED', paymentId, errorMessage: 'Banka 3D doğrulaması başarısız' },
+        });
+      }
+      return res.redirect(`${frontendUrl}/siparis-sonuc?status=failed&message=${encodeURIComponent('Banka 3D doğrulaması başarısız oldu')}`);
+    }
+
+    const authResult = await complete3DSecurePayment(paymentId, conversationData, conversationId);
+
+    if (authResult.status === 'success') {
+      const order = await prisma.order.findFirst({
+        where: { conversationId: authResult.conversationId || conversationId },
+        include: { items: true },
+      });
+
+      if (order && order.status !== 'PAID') {
+        await prisma.$transaction(async (tx) => {
+          await tx.order.update({
+            where: { id: order.id },
+            data: { status: 'PAID', paymentId: authResult.paymentId || paymentId },
+          });
+          for (const item of order.items) {
+            await tx.product.update({
+              where: { id: item.productId },
+              data: { stock: { decrement: item.quantity } },
+            });
+          }
+        });
+      }
+
+      return res.redirect(
+        `${frontendUrl}/siparis-sonuc?status=success&orderNumber=${encodeURIComponent(order?.orderNumber || '')}`
+      );
+    }
+
+    if (conversationId) {
+      await prisma.order.updateMany({
+        where: { conversationId },
+        data: { status: 'FAILED', paymentId, errorMessage: authResult.errorMessage || 'Ödeme onaylanamadı' },
+      });
+    }
+    return res.redirect(
+      `${frontendUrl}/siparis-sonuc?status=failed&message=${encodeURIComponent(authResult.errorMessage || 'Ödeme onaylanamadı')}`
+    );
+  } catch (error) {
+    console.error('3DS callback error:', error);
+    return res.redirect(`${frontendUrl}/siparis-sonuc?status=failed&message=${encodeURIComponent('Ödeme doğrulama hatası')}`);
   }
 });
 
