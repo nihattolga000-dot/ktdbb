@@ -23,17 +23,14 @@ export default function ArchiveDetail() {
 
   const staticEntry = ARCHIVE_ENTRIES.find((item) => item.id === id);
   const [dbEntry, setDbEntry] = useState<ArchiveEntry | null>(null);
-  const [loading, setLoading] = useState(!staticEntry);
 
   const entry = staticEntry || dbEntry;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
     if (staticEntry || !id) {
-      setLoading(false);
       return;
     }
-    setLoading(true);
     const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
     fetch(`${apiUrl}/api/archive/${id}`)
       .then((res) => (res.ok ? res.json() : null))
@@ -56,8 +53,7 @@ export default function ArchiveDetail() {
           });
         }
       })
-      .catch(console.error)
-      .finally(() => setLoading(false));
+      .catch(console.error);
   }, [id, staticEntry]);
 
   const handleShare = async () => {
