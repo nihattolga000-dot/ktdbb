@@ -311,11 +311,7 @@ export default function ArchiveManagement() {
               <div key={entry.id} className="p-4 flex items-center justify-between gap-4 bg-slate-900/50">
                 <div className="flex items-center gap-4 min-w-0">
                   <div className="w-12 h-12 rounded-lg bg-slate-800 flex items-center justify-center shrink-0 overflow-hidden">
-                    {entry.imageUrl ? (
-                      <img src={entry.imageUrl} alt={entry.title} className="w-full h-full object-cover" />
-                    ) : (
-                      <BookOpen className="w-6 h-6 text-slate-500" />
-                    )}
+                    <BookOpen className="w-6 h-6 text-slate-500" />
                   </div>
                   <div className="min-w-0">
                     <p className="font-semibold text-white truncate">{entry.title}</p>

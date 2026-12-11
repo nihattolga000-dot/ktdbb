@@ -55,6 +55,7 @@ export default function ArchivePage() {
             imageUrl: item.imageUrl || undefined,
             featured: Boolean(item.featured),
             highlights: [],
+            sections: item.content ? [{ heading: 'Detay', body: item.content }] : [],
             keyFigures: [],
             sources: [],
             tags: [],
