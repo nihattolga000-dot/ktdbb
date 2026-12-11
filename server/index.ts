@@ -941,6 +941,17 @@ app.get('/api/archive', async (_req, res) => {
   }
 });
 
+app.get('/api/archive/:id', async (req, res) => {
+  try {
+    const item = await prisma.archiveItem.findUnique({ where: { id: req.params.id } });
+    if (!item) return res.status(404).json({ error: 'Arşiv öğesi bulunamadı' });
+    res.json(item);
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: 'Arşiv öğesi yüklenemedi' });
+  }
+});
+
 app.get('/api/admin/archive', authenticate, requireAdmin, async (_req, res) => {
   try {
     const items = await prisma.archiveItem.findMany({ orderBy: { createdAt: 'desc' } });

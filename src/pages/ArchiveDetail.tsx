@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
-import { ARCHIVE_ENTRIES } from '../data/archive';
+import { ARCHIVE_ENTRIES, type ArchiveCategory, type ArchiveEntry } from '../data/archive';
 import { copyToClipboard } from '../utils/clipboard';
 
 export default function ArchiveDetail() {
@@ -21,11 +21,44 @@ export default function ArchiveDetail() {
   const navigate = useNavigate();
   const [copied, setCopied] = useState(false);
 
-  const entry = ARCHIVE_ENTRIES.find((item) => item.id === id);
+  const staticEntry = ARCHIVE_ENTRIES.find((item) => item.id === id);
+  const [dbEntry, setDbEntry] = useState<ArchiveEntry | null>(null);
+  const [loading, setLoading] = useState(!staticEntry);
+
+  const entry = staticEntry || dbEntry;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [id]);
+    if (staticEntry || !id) {
+      setLoading(false);
+      return;
+    }
+    setLoading(true);
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+    fetch(`${apiUrl}/api/archive/${id}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((item) => {
+        if (item) {
+          setDbEntry({
+            id: item.id,
+            title: item.title,
+            subtitle: item.subtitle || '',
+            category: item.category as ArchiveCategory,
+            era: item.era || '',
+            locationOrOrigin: item.locationOrOrigin || '',
+            summary: item.summary || '',
+            featured: Boolean(item.featured),
+            highlights: [],
+            sections: item.content ? [{ heading: 'Detay', paragraphs: [item.content] }] : [],
+            keyFigures: [],
+            sources: [],
+            tags: [],
+          });
+        }
+      })
+      .catch(console.error)
+      .finally(() => setLoading(false));
+  }, [id, staticEntry]);
 
   const handleShare = async () => {
     await copyToClipboard(window.location.href);
