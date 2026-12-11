@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
 import { useParams, Link, useNavigate } from "react-router-dom";
-import { 
-  ArrowLeft, 
-  Calendar, 
-  Activity, 
-  Share2, 
-  Check, 
-  ChevronRight, 
+import {
+  ArrowLeft,
+  Calendar,
+  Activity,
+  Share2,
+  Check,
+  ChevronRight,
   Sparkles,
   FolderGit2,
   Building2
@@ -46,7 +46,7 @@ export default function ProjectDetail() {
           setOtherProjects(data.filter((p: any) => p.id !== id).slice(0, 3));
         }
       })
-      .catch(() => {});
+      .catch(() => { });
   }, [id]);
 
   const handleShare = () => {
@@ -60,35 +60,35 @@ export default function ProjectDetail() {
   const getStatus = (s: string) => {
     switch (s) {
       case "COMPLETED":
-        return { 
-          label: "Tamamlandı", 
-          bg: "rgba(16, 185, 129, 0.12)", 
-          border: "rgba(16, 185, 129, 0.3)", 
+        return {
+          label: "Tamamlandı",
+          bg: "rgba(16, 185, 129, 0.12)",
+          border: "rgba(16, 185, 129, 0.3)",
           color: "#10b981",
           dotColor: "#10b981"
         };
       case "ACTIVE":
       case "DEVAM_EDIYOR":
-        return { 
-          label: "Devam Ediyor", 
-          bg: "rgba(59, 130, 246, 0.12)", 
-          border: "rgba(59, 130, 246, 0.3)", 
+        return {
+          label: "Devam Ediyor",
+          bg: "rgba(59, 130, 246, 0.12)",
+          border: "rgba(59, 130, 246, 0.3)",
           color: "#3b82f6",
           dotColor: "#3b82f6"
         };
       case "PLANNED":
-        return { 
-          label: "Planlanıyor", 
-          bg: "rgba(245, 158, 11, 0.12)", 
-          border: "rgba(245, 158, 11, 0.3)", 
+        return {
+          label: "Planlanıyor",
+          bg: "rgba(245, 158, 11, 0.12)",
+          border: "rgba(245, 158, 11, 0.3)",
           color: "#f59e0b",
           dotColor: "#f59e0b"
         };
       default:
-        return { 
-          label: "Aktif Proje", 
-          bg: "rgba(204, 22, 22, 0.12)", 
-          border: "rgba(204, 22, 22, 0.3)", 
+        return {
+          label: "Aktif Proje",
+          bg: "rgba(204, 22, 22, 0.12)",
+          border: "rgba(204, 22, 22, 0.3)",
           color: "#cc1616",
           dotColor: "#cc1616"
         };
@@ -226,7 +226,7 @@ export default function ProjectDetail() {
 
         {/* ANA İKİLİ IZGARA (Layout: Sol 8 Kolon İçerik, Sağ 4 Kolon Sticky Künye) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          
+
           {/* SOL SÜTUN (lg:col-span-8): GALERİ & PROJE AÇIKLAMASI */}
           <div className="lg:col-span-8 w-full flex flex-col gap-6 sm:gap-8">
             <ImageGalleryViewer
@@ -266,7 +266,7 @@ export default function ProjectDetail() {
               <div className="mt-8 pt-6 border-t border-[var(--color-border)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-[var(--color-bg-elevated)]/40 rounded-2xl p-4 sm:p-5">
                 <div>
                   <p className="font-['Oswald'] text-sm uppercase tracking-wider text-[var(--color-text-primary)] font-bold">
-                    Turan Ülküsü İçin Çalışıyoruz
+                    TÜRK MİLLETİ İÇİN ÇALIŞIYORUZ
                   </p>
                   <p className="text-xs text-[var(--color-text-muted)] mt-0.5">
                     Projelerimize katılmak veya destek vermek için teşkilatımızla iletişime geçebilirsiniz.
@@ -284,7 +284,7 @@ export default function ProjectDetail() {
 
           {/* SAĞ SÜTUN (lg:col-span-4): STICKY PROJE KÜNYESİ & HIZLI AKSİYONLAR */}
           <div className="lg:col-span-4 w-full flex flex-col gap-6 lg:sticky lg:top-28">
-            
+
             {/* PROJE KÜNYESİ (BİLGİ KARTI) */}
             <div className="bg-[var(--color-bg-card)] border border-[var(--color-border)] rounded-2xl sm:rounded-3xl p-5 sm:p-6 shadow-sm transition-colors duration-300">
               <h3 className="font-['Oswald'] text-sm uppercase tracking-wider text-[var(--color-text-primary)] font-bold mb-4 flex items-center gap-2">

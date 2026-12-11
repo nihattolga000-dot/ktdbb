@@ -32,6 +32,12 @@ export const contactConfig = {
 export const socialConfig = {
   instagram: 'https://www.instagram.com/tdb.kayserii/',
   twitter: 'https://x.com/tdbkayserii?s=11',
+  youtube: 'https://www.youtube.com/@TDBKayseri',
+} as const;
+
+export const bankConfig = {
+  recipientName: 'Kayseri Turancılar Derneği',
+  iban: 'TR90 0001 0015 3698 4788 4950 01',
 } as const;
 
 // İstatistikler — kolayca güncellenebilir

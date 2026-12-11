@@ -35,6 +35,7 @@ const navItems: NavItem[] = [
       { label: 'Sosyal Medya', href: '#sosyal-medya' },
     ],
   },
+  { label: 'KTDB Arşiv', href: '/arsiv' },
   { label: 'İletişim', href: '#iletisim' },
 ];
 
@@ -270,9 +271,11 @@ export default function Navbar() {
                         fontSize: '0.78rem',
                         fontWeight: 600,
                         color:
-                          openDropdown === item.label
-                            ? 'var(--color-text-primary)'
-                            : 'var(--color-text-secondary)',
+                          location.pathname === item.href || (item.href && item.href !== '/' && location.pathname.startsWith(item.href + '/'))
+                            ? 'var(--color-red)'
+                            : openDropdown === item.label
+                              ? 'var(--color-text-primary)'
+                              : 'var(--color-text-secondary)',
                         letterSpacing: '0.06em',
                         textTransform: 'uppercase',
                         transition: 'color 0.2s',

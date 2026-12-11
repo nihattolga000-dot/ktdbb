@@ -1,5 +1,8 @@
-import { ArrowUpRight } from 'lucide-react';
-import { siteConfig, contactConfig, socialConfig } from '../data/config';
+import { useState } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+import { ArrowUpRight, Copy, Check } from 'lucide-react';
+import { siteConfig, contactConfig, socialConfig, bankConfig } from '../data/config';
+import { copyToClipboard } from '../utils/clipboard';
 
 const InstagramIcon = () => (
   <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -15,6 +18,13 @@ const XIcon = () => (
   </svg>
 );
 
+const YouTubeIcon = () => (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M2.5 17a24.12 24.12 0 0 1 0-10 2 2 0 0 1 1.4-1.4 49.56 49.56 0 0 1 16.2 0A2 2 0 0 1 21.5 7a24.12 24.12 0 0 1 0 10 2 2 0 0 1-1.4 1.4 49.55 49.55 0 0 1-16.2 0A2 2 0 0 1 2.5 17" />
+    <path d="m10 15 5-3-5-3v6Z" fill="currentColor" stroke="none" />
+  </svg>
+);
+
 const footerLinks = {
   kurumsal: [
     { label: 'Hakkımızda', href: '#hakkimizda' },
@@ -26,7 +36,8 @@ const footerLinks = {
     { label: 'Projeler', href: '#projeler' },
     { label: 'Etkinlikler', href: '#etkinlikler' },
     { label: 'Haberler', href: '#haberler' },
-    { label: 'Galeri', href: '#galeri' },
+    { label: 'Galeri', href: '/galeri' },
+    { label: 'KTDB Arşiv', href: '/arsiv' },
   ],
   iletisim: [
     { label: contactConfig.email, href: `mailto:${contactConfig.email}` },
@@ -38,12 +49,29 @@ const footerLinks = {
 const socials = [
   { name: 'Instagram', Icon: InstagramIcon, href: socialConfig.instagram },
   { name: 'X', Icon: XIcon, href: socialConfig.twitter },
+  { name: 'YouTube', Icon: YouTubeIcon, href: socialConfig.youtube },
 ];
 
 export default function Footer() {
+  const [copiedIban, setCopiedIban] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  const handleCopyIban = async () => {
+    await copyToClipboard(bankConfig.iban.replace(/\s+/g, ''));
+    setCopiedIban(true);
+    setTimeout(() => setCopiedIban(false), 2000);
+  };
+
   const scrollTo = (href: string) => {
     if (href.startsWith('#')) {
-      document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+      if (location.pathname !== '/') {
+        navigate('/' + href);
+      } else {
+        document.querySelector(href)?.scrollIntoView({ behavior: 'smooth' });
+      }
+    } else {
+      navigate(href);
     }
   };
 
@@ -288,6 +316,33 @@ export default function Footer() {
                 </li>
               ))}
             </ul>
+
+            {/* Resmi Banka / IBAN (Sadeleştirilmiş) */}
+            <div className="mt-4 pt-3.5 border-t border-[var(--color-border)]">
+              <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#cc1616] mb-1">
+                IBAN / Destek Hesabı
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyIban}
+                title="IBAN Kopyala"
+                className={`group flex items-center justify-between gap-2 w-full text-left font-mono text-[11px] leading-relaxed cursor-pointer transition-colors mb-1 ${
+                  copiedIban
+                    ? 'text-emerald-500'
+                    : 'text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
+                }`}
+              >
+                <span className="break-all">{bankConfig.iban}</span>
+                {copiedIban ? (
+                  <Check size={13} className="shrink-0 text-emerald-500" />
+                ) : (
+                  <Copy size={13} className="shrink-0 opacity-70 group-hover:opacity-100" />
+                )}
+              </button>
+              <div className="text-xs font-medium text-[var(--color-text-secondary)]">
+                {bankConfig.recipientName}
+              </div>
+            </div>
           </div>
         </div>
       </div>

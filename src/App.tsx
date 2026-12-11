@@ -6,6 +6,8 @@ import Login from './pages/Login';
 import ProtectedRoute from './components/ProtectedRoute';
 import UserManagement from './pages/UserManagement';
 import GalleryPage from './pages/GalleryPage';
+import ArchivePage from './pages/ArchivePage';
+import ArchiveDetail from './pages/ArchiveDetail';
 
 import GalleryManagement from './pages/GalleryManagement';
 import NewsManagement from './pages/NewsManagement';
@@ -27,6 +29,8 @@ export default function App() {
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<Login />} />
         <Route path="/galeri" element={<GalleryPage />} />
+        <Route path="/arsiv" element={<ArchivePage />} />
+        <Route path="/arsiv/:id" element={<ArchiveDetail />} />
         <Route path="/haber/:id" element={<NewsDetail />} />
         <Route path="/etkinlik/:id" element={<EventDetail />} />
         <Route path="/proje/:id" element={<ProjectDetail />} />

@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react';
-import { MapPin, Phone, Mail, CheckCircle, ArrowRight } from 'lucide-react';
-import { contactConfig, API_BASE_URL } from '../data/config';
+import { MapPin, Phone, Mail, CheckCircle, ArrowRight, Landmark, Copy, Check } from 'lucide-react';
+import { contactConfig, bankConfig, API_BASE_URL } from '../data/config';
+import { copyToClipboard } from '../utils/clipboard';
 
 interface FormState {
   name: string;
@@ -48,6 +49,13 @@ export default function Contact() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [copiedField, setCopiedField] = useState<'recipient' | 'iban' | null>(null);
+
+  const handleCopy = async (text: string, field: 'recipient' | 'iban') => {
+    await copyToClipboard(text);
+    setCopiedField(field);
+    setTimeout(() => setCopiedField((prev) => (prev === field ? null : prev)), 2000);
+  };
 
   const validate = (): boolean => {
     const newErrors: FormErrors = {};
@@ -162,7 +170,7 @@ export default function Contact() {
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
           {/* Left: Contact Info Cards */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
+          <div className="flex flex-col gap-4 sm:gap-5">
             {[
               { icon: MapPin, title: 'Merkez Yerleşke', desc: contactConfig.address },
               ...(contactConfig.phone ? [{ icon: Phone, title: 'İletişim Hattı', desc: contactConfig.phone }] : []),
@@ -170,69 +178,95 @@ export default function Contact() {
             ].map(({ icon: Icon, title, desc }) => (
               <div
                 key={title}
-                className="group"
-                style={{
-                  background: 'color-mix(in srgb, var(--color-bg-primary) 60%, transparent)',
-                  border: '1px solid var(--color-border)',
-                  borderRadius: '12px',
-                  padding: '2rem',
-                  display: 'flex',
-                  gap: '1.5rem',
-                  alignItems: 'flex-start',
-                  backdropFilter: 'blur(10px)',
-                  transition: 'all 0.3s ease',
-                  cursor: 'default',
-                }}
-                onMouseEnter={(e) => {
-                  (e.currentTarget as HTMLDivElement).style.background = 'rgba(30,30,30,0.8)';
-                  (e.currentTarget as HTMLDivElement).style.borderColor = 'rgba(204,22,22,0.3)';
-                  (e.currentTarget as HTMLDivElement).style.transform = 'translateX(10px)';
-                }}
-                onMouseLeave={(e) => {
-                  (e.currentTarget as HTMLDivElement).style.background = 'color-mix(in srgb, var(--color-bg-primary) 60%, transparent)';
-                  (e.currentTarget as HTMLDivElement).style.borderColor = 'var(--color-border)';
-                  (e.currentTarget as HTMLDivElement).style.transform = 'translateX(0)';
-                }}
+                className="group rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-card)]/70 hover:border-[#cc1616]/40 hover:bg-[var(--color-bg-card)] backdrop-blur-md p-5 sm:p-7 flex items-center gap-4 sm:gap-5 transition-all duration-300"
               >
-                <div
-                  style={{
-                    width: '54px',
-                    height: '54px',
-                    background: 'linear-gradient(135deg, rgba(204,22,22,0.2) 0%, rgba(204,22,22,0.05) 100%)',
-                    border: '1px solid rgba(204,22,22,0.3)',
-                    borderRadius: '12px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    flexShrink: 0,
-                    transition: 'all 0.3s ease'
-                  }}
-                  className="icon-container"
-                >
-                  <Icon size={24} color="#cc1616" />
+                <div className="w-12 h-12 sm:w-13 sm:h-13 rounded-xl bg-gradient-to-br from-[#cc1616]/20 to-[#cc1616]/5 border border-[#cc1616]/25 flex items-center justify-center shrink-0">
+                  <Icon size={22} color="#cc1616" />
                 </div>
-                <div>
-                  <h3
-                    style={{
-                      fontFamily: "'Oswald', sans-serif",
-                      fontSize: '1.2rem',
-                      fontWeight: 700,
-                      color: 'var(--color-text-primary)',
-                      letterSpacing: '0.05em',
-                      textTransform: 'uppercase',
-                      marginBottom: '0.5rem',
-                    }}
-                  >
+                <div className="min-w-0">
+                  <h3 className="font-['Oswald'] text-lg font-bold uppercase tracking-wider text-[var(--color-text-primary)] mb-0.5">
                     {title}
                   </h3>
-                  <p style={{ color: 'var(--color-text-secondary)', fontSize: '0.9rem', lineHeight: 1.6 }}>
+                  <p className="text-sm text-[var(--color-text-secondary)] break-words">
                     {desc}
                   </p>
                 </div>
               </div>
             ))}
 
+            {/* Resmi Banka / IBAN Bilgileri Kartı (Sade & Tek Seviye) */}
+            <div
+              id="iban"
+              className="rounded-2xl border border-[var(--color-border)] bg-[var(--color-bg-card)]/70 hover:border-[#cc1616]/40 backdrop-blur-md p-5 sm:p-7 transition-all duration-300"
+            >
+              <div className="flex items-center gap-4 sm:gap-5 pb-4 mb-4 border-b border-[var(--color-border)]">
+                <div className="w-12 h-12 sm:w-13 sm:h-13 rounded-xl bg-gradient-to-br from-[#cc1616]/20 to-[#cc1616]/5 border border-[#cc1616]/25 flex items-center justify-center shrink-0">
+                  <Landmark size={22} color="#cc1616" />
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-['Oswald'] text-lg font-bold uppercase tracking-wider text-[var(--color-text-primary)] mb-0.5">
+                    Banka Hesap Bilgileri
+                  </h3>
+                  <p className="text-xs text-[var(--color-text-muted)]">
+                    Resmi dernek destek ve bağış hesabı
+                  </p>
+                </div>
+              </div>
 
+              <div className="space-y-3.5">
+                {/* IBAN Numarası */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-[#cc1616] mb-0.5">
+                      IBAN No
+                    </div>
+                    <div className="font-mono text-sm sm:text-[15px] font-bold tracking-wider text-[var(--color-text-primary)] break-all">
+                      {bankConfig.iban}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(bankConfig.iban.replace(/\s+/g, ''), 'iban')}
+                    title="IBAN Numarasını Kopyala"
+                    className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold border transition-all shrink-0 w-fit cursor-pointer ${
+                      copiedField === 'iban'
+                        ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-500'
+                        : 'border-[var(--color-border)] bg-[var(--color-bg-elevated)] text-[var(--color-text-primary)] hover:border-[#cc1616]/50 hover:text-[#cc1616]'
+                    }`}
+                  >
+                    {copiedField === 'iban' ? <Check size={13} /> : <Copy size={13} />}
+                    <span>{copiedField === 'iban' ? 'Kopyalandı' : 'IBAN Kopyala'}</span>
+                  </button>
+                </div>
+
+                {/* Alıcı Adı */}
+                <div className="pt-3 border-t border-[var(--color-border)]/70 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-bold uppercase tracking-widest text-[var(--color-text-muted)] mb-0.5">
+                      Alıcı Adı
+                    </div>
+                    <div className="text-sm font-semibold text-[var(--color-text-primary)] break-words">
+                      {bankConfig.recipientName}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleCopy(bankConfig.recipientName, 'recipient')}
+                    title="Alıcı Adını Kopyala"
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium border transition-all shrink-0 cursor-pointer ${
+                      copiedField === 'recipient'
+                        ? 'border-emerald-500/50 bg-emerald-500/10 text-emerald-500'
+                        : 'border-transparent hover:border-[var(--color-border)] text-[var(--color-text-muted)] hover:text-[var(--color-text-primary)]'
+                    }`}
+                  >
+                    {copiedField === 'recipient' ? <Check size={13} /> : <Copy size={13} />}
+                    <span className="hidden sm:inline">
+                      {copiedField === 'recipient' ? 'Kopyalandı' : 'Kopyala'}
+                    </span>
+                  </button>
+                </div>
+              </div>
+            </div>
           </div>
 
           {/* Right: Premium Form */}

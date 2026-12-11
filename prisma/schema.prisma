@@ -99,3 +99,28 @@ model MembershipApplication {
   createdAt           DateTime @default(now())
   updatedAt           DateTime @updatedAt
 }
+
+model ArchiveItem {
+  id               String   @id @default(uuid())
+  slug             String?  @unique
+  title            String
+  subtitle         String   @default("")
+  category         String
+  era              String
+  locationOrOrigin String   @default("")
+  featured         Boolean  @default(false)
+  originalScript   String?
+  quoteText        String?
+  quoteSource      String?
+  summary          String
+  content          String
+  excerptsJson     String?
+  chronologyJson   String?
+  highlightsJson   String?
+  keyFigures       String?
+  sources          String?
+  tags             String?
+  imageUrl         String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+}
