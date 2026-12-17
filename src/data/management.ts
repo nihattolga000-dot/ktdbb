@@ -51,9 +51,9 @@ export const generalBoardMembers: ManagementMember[] = [
   },
   {
     id: 'yonetim-3',
-    name: 'Ali KALAY',
+    name: 'Nisa Nur KÖSE',
     role: 'Genel Yönetim Üyesi',
-    image: '',
+    image: '/images/nisanur_kose.jpeg',
   },
   {
     id: 'yonetim-4',
@@ -69,7 +69,7 @@ export const generalBoardMembers: ManagementMember[] = [
   },
   {
     id: 'yonetim-6',
-    name: 'Akif UYUMAZ',
+    name: 'Aybüke GÜVEN',
     role: 'Genel Yönetim Üyesi',
     image: '',
   },
