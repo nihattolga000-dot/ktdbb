@@ -71,7 +71,7 @@ export const generalBoardMembers: ManagementMember[] = [
     id: 'yonetim-6',
     name: 'Aybüke GÜVEN',
     role: 'Genel Yönetim Üyesi',
-    image: '',
+    image: '/images/aybuke_guven.jpeg',
   },
   {
     id: 'yonetim-7',
